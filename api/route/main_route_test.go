@@ -27,7 +27,7 @@ func TestNewRouterHealthAndValidation(t *testing.T) {
 		method, path, body string
 		want               int
 	}{
-		{http.MethodGet, "/healthz", "", http.StatusOK},
+		{http.MethodGet, "/health", "", http.StatusOK},
 		{http.MethodPost, "/suggest", `{"ingredients":""}`, http.StatusBadRequest},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
