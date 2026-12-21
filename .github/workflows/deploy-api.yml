@@ -28,8 +28,8 @@ jobs:
       LINE_CHANNEL_SECRET_SECRET: LINE_BOT_CHANNEL_SECRET
       LINE_CHANNEL_TOKEN_SECRET: LINE_BOT_CHANNEL_TOKEN
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: api/go.mod
           cache: true
@@ -43,7 +43,7 @@ jobs:
           workload_identity_provider: projects/455901512974/locations/global/workloadIdentityPools/github-pool/providers/github-provider
           service_account: github-actions-deployer@arumonogohan-app.iam.gserviceaccount.com
       - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
+        uses: google-github-actions/setup-gcloud@v3
       - name: Deploy to Cloud Run
         working-directory: api
         run: make deploy
