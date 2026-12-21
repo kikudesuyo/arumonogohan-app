@@ -21,3 +21,20 @@ func TestNewRouterRejectsMalformedJSON(t *testing.T) {
 		t.Fatalf("response = %s, want client validation code", resp.Body.String())
 	}
 }
+
+func TestNewRouterHealthAndValidation(t *testing.T) {
+	for _, tc := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{http.MethodGet, "/healthz", "", http.StatusOK},
+		{http.MethodPost, "/suggest", `{"ingredients":""}`, http.StatusBadRequest},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
+		resp := httptest.NewRecorder()
+		NewRouter().ServeHTTP(resp, req)
+		if resp.Code != tc.want {
+			t.Errorf("%s %s = %d, want %d", tc.method, tc.path, resp.Code, tc.want)
+		}
+	}
+}

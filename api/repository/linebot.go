@@ -29,7 +29,7 @@ func NewLineBotClient() (*linebot.Client, error) {
 		channelToken,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("error creating LINE bot client: %v", err)
+		return nil, fmt.Errorf("error creating LINE bot client: %w", err)
 	}
 	return bot, nil
 }
@@ -37,24 +37,29 @@ func NewLineBotClient() (*linebot.Client, error) {
 func ParseLinebotRequest(r *http.Request, bot *linebot.Client) ([]*linebot.Event, error) {
 	events, err := bot.ParseRequest(r)
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse request: %v", err)
+		return nil, fmt.Errorf("failed to parse request: %w", err)
 	}
 	return events, nil
 }
 
-func GetLineUserMsg(events []*linebot.Event) (LineUserMsg, error) {
+// LineTextEvent はテキストメッセージのイベントと、そこから取り出した発言者・本文の組。
+type LineTextEvent struct {
+	Event *linebot.Event
+	Msg   LineUserMsg
+}
+
+// GetLineTextEvents は events からテキストメッセージだけを取り出す。
+func GetLineTextEvents(events []*linebot.Event) []LineTextEvent {
+	var result []LineTextEvent
 	for _, event := range events {
-		if event.Type == linebot.EventTypeMessage {
-			// メッセージがテキスト型の場合
-			if msg, ok := event.Message.(*linebot.TextMessage); ok {
-				return LineUserMsg{
-					UserID: event.Source.UserID,
-					Msg:    msg.Text,
-				}, nil
-			}
+		if event.Type != linebot.EventTypeMessage || event.Source == nil {
+			continue
+		}
+		if msg, ok := event.Message.(*linebot.TextMessage); ok {
+			result = append(result, LineTextEvent{Event: event, Msg: LineUserMsg{UserID: event.Source.UserID, Msg: msg.Text}})
 		}
 	}
-	return LineUserMsg{}, fmt.Errorf("no text message found in events")
+	return result
 }
 
 func ReplyMsgToLine(bot *linebot.Client, events []*linebot.Event, msg string) error {
@@ -65,7 +70,7 @@ func ReplyMsgToLine(bot *linebot.Client, events []*linebot.Event, msg string) er
 				linebot.NewTextMessage(msg),
 			).Do()
 			if err != nil {
-				return fmt.Errorf("error sending reply message: %v", err)
+				return fmt.Errorf("error sending reply message: %w", err)
 			}
 		}
 	}
@@ -74,7 +79,7 @@ func ReplyMsgToLine(bot *linebot.Client, events []*linebot.Event, msg string) er
 
 func PushMsgToLine(bot *linebot.Client, userID, msg string) error {
 	if _, err := bot.PushMessage(userID, linebot.NewTextMessage(msg)).Do(); err != nil {
-		return fmt.Errorf("error pushing message: %v", err)
+		return fmt.Errorf("error pushing message: %w", err)
 	}
 	return nil
 }
