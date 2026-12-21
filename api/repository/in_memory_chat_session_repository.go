@@ -32,8 +32,14 @@ func (r *InMemoryChatSessionRepository) Find(userID string) (*entity.ChatSession
 	return session, nil
 }
 
-// Save はセッションを保存する
+// Save はセッションを保存する。あわせて放置された期限切れのセッションを掃除する
 func (r *InMemoryChatSessionRepository) Save(session *entity.ChatSession) error {
+	r.store.Range(func(key, value any) bool {
+		if value.(*entity.ChatSession).IsExpired() {
+			r.store.Delete(key)
+		}
+		return true
+	})
 	r.store.Store(session.UserID, session)
 	return nil
 }

@@ -89,6 +89,22 @@ go run .
 cd api && make ci
 ```
 
+## LINE の初期設定（Web コンソール）
+
+開発用と本番用で Messaging API チャネルを分けます。
+
+1. [LINE Developers](https://developers.line.biz/) で Messaging API チャネルを作成し、チャネルシークレットとチャネルアクセストークンを `.env` に設定する
+2. Webhook URL に `<公開 URL>/callback` を設定し、「Webhook の利用」を有効にする
+3. LINE Official Account Manager で応答メッセージを無効にする
+4. LINE Official Account Manager のリッチメニューに `assets/richmenu.jpeg` を使い、4 分割した各領域のアクションを「テキスト」にする。テキストは絵文字まで含めて下の表と完全に一致させる（`api/entity/menu_category.go`）
+
+| 位置 | テキスト |
+| :--- | :--- |
+| 左上 | `家庭の味🥢` |
+| 右上 | `時短メニュー⏱️` |
+| 左下 | `さっぱりヘルシー🥗` |
+| 右下 | `ガッツリメニュー🍖` |
+
 ## 本番環境
 
 GCP Cloud Run へ、コンテナイメージを Artifact Registry 経由でデプロイします。
@@ -101,7 +117,7 @@ GCP Cloud Run へ、コンテナイメージを Artifact Registry 経由でデ�
 
 ### デプロイ
 
-GitHub Actions の `CI/CD` ワークフローが、テスト・ビルド後に Artifact Registry への Push と Cloud Run へのデプロイを実行します。ローカルから本番環境へ直接デプロイする運用は行いません。
+GitHub Actions の `Deploy API` ワークフローが、テスト・ビルド後に Artifact Registry への Push と Cloud Run へのデプロイを実行します。ローカルから本番環境へ直接デプロイする運用は行いません。
 
 ```bash
 git push origin main
@@ -123,9 +139,9 @@ git push origin main
 
 ```text
 1. .env に新しい変数を追加
-1. Makefile と `.github/workflows/ci-cd.yml` の環境変数設定を更新
+1. `api/Makefile`、`api/_cloudbuild.all.yaml`、`.github/workflows/deploy-api.yml` の環境変数設定を更新
 ```
 
 ## 技術スタック
 
-[![My Skills](https://skillicons.dev/icons?i=go,gcp)](https://skilldev)
+[![My Skills](https://skillicons.dev/icons?i=go,gcp)](https://skillicons.dev)

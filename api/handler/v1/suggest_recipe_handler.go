@@ -2,6 +2,7 @@ package v1
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/kikudesuyo/arumonogohan-app/api/entity"
@@ -19,6 +20,9 @@ func HandleSuggestRecipe(r *http.Request, requestData map[string]interface{}) (h
 		return nil, xerror.ClientValidationErr(err)
 	}
 	recipe, err := service.SuggestRecipe(r.Context(), req)
+	if errors.Is(err, service.ErrInvalidIngredients) {
+		return nil, xerror.ClientValidationErr(err)
+	}
 	if err != nil {
 		return nil, err
 	}
