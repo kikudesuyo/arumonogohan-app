@@ -105,6 +105,17 @@ cd api && make ci
 | 左下 | `さっぱりヘルシー🥗` |
 | 右下 | `ガッツリメニュー🍖` |
 
+### リッチメニューをスクリプトで設定する
+
+上の 4 の代わりに、Messaging API でリッチメニュー (`assets/richmenu.png`) を登録できます。`curl` と `jq` が必要です。
+
+```bash
+DRY_RUN=1 scripts/setup-richmenu.sh   # 送信内容の確認のみ
+LINE_BOT_CHANNEL_TOKEN=<開発用チャネルのアクセストークン> scripts/setup-richmenu.sh
+```
+
+API で設定した既定メニューは、LINE Official Account Manager で設定したものより優先して表示されます。実行のたびに新しいリッチメニューが作成されます。
+
 ## 本番環境
 
 GCP Cloud Run へ、コンテナイメージを Artifact Registry 経由でデプロイします。
